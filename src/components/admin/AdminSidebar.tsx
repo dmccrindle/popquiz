@@ -19,6 +19,10 @@ const navSections: { label: string; items: { label: string; href: string; icon: 
     items: [{ label: "Daily Brief", href: "/admin/brief", icon: "✦" }],
   },
   {
+    label: "Apple TV",
+    items: [{ label: "Featured Themes", href: "/admin/featured", icon: "▶︎" }],
+  },
+  {
     label: "Site",
     items: [
       { label: "Feedback", href: "/admin/feedback", icon: "✉︎" },
