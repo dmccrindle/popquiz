@@ -140,6 +140,7 @@ export default function FeaturedPanel() {
       {
         id: "theme_",
         name: "",
+        description: "",
         icon: "",
         color: "#AA44FF",
         starts: "",
@@ -428,7 +429,7 @@ export default function FeaturedPanel() {
         </p>
         <label className="block">
           <span className="block text-xs text-white/50 mb-1">
-            Apple Music video IDs, one per line ({backgroundCount}; needs {LIMITS.minBackground}–
+            Apple Music video IDs, or id|title|artist|year lines. Only the IDs are kept. ({backgroundCount}; needs {LIMITS.minBackground}–
             {LIMITS.maxBackground})
           </span>
           <textarea

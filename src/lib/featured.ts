@@ -34,6 +34,7 @@ export type FeaturedVideo = {
 export type FeaturedTheme = {
   id: string;
   name: string;
+  description: string;
   icon: string;
   color: string;
   starts: string;
@@ -125,6 +126,7 @@ export function parseFeatured(input: unknown): FeaturedFile | null {
       return {
         id: text(theme.id),
         name: text(theme.name),
+        description: text(theme.description),
         icon: text(theme.icon),
         color: text(theme.color),
         starts: text(theme.starts),
@@ -147,12 +149,19 @@ export function parseFeatured(input: unknown): FeaturedFile | null {
   };
 }
 
-/** Trims every field; background IDs are also split on spaces/commas and deduped. */
+/** IDs from one line: either `id|title|artist|year`, or IDs separated by spaces/commas. */
+function idsFromLine(line: string): string[] {
+  const ids = line.includes("|") ? [line.split("|")[0].trim()] : line.split(/[\s,]+/);
+  return ids.filter(Boolean);
+}
+
+/** Trims every field, and reduces the background lines to unique IDs. */
 export function cleanFeatured(file: FeaturedFile): FeaturedFile {
   return {
     themes: file.themes.map((t) => ({
       id: t.id.trim(),
       name: t.name.trim(),
+      description: t.description.trim(),
       icon: t.icon.trim(),
       color: t.color.trim().toUpperCase(),
       starts: t.starts.trim(),
@@ -165,10 +174,8 @@ export function cleanFeatured(file: FeaturedFile): FeaturedFile {
       })),
     })),
     background: {
-      videoIds: [
-        ...new Set(file.background.videoIds.flatMap((id) => id.split(/[\s,]+/)).filter(Boolean)),
-      ],
-      openerVideoId: file.background.openerVideoId.trim(),
+      videoIds: [...new Set(file.background.videoIds.flatMap(idsFromLine))],
+      openerVideoId: file.background.openerVideoId.split("|")[0].trim(),
     },
   };
 }
@@ -179,9 +186,10 @@ export function serializeFeatured(file: FeaturedFile): string {
   const { videoIds, openerVideoId } = background;
   const out = {
     version: 1,
-    themes: themes.map(({ id, name, icon, color, starts, ends, videos }) => ({
+    themes: themes.map(({ id, name, description, icon, color, starts, ends, videos }) => ({
       id,
       name,
+      ...(description && { description }),
       ...(icon && { icon }),
       ...(color && { color }),
       starts,
@@ -253,7 +261,19 @@ export function validateFeatured(input: FeaturedFile): FeaturedIssue[] {
     });
   });
 
-  const count = file.background.videoIds.length;
+  const { videoIds, openerVideoId } = file.background;
+  const notIds = videoIds.filter((id) => !/^\d+$/.test(id));
+  if (notIds.length > 0)
+    issues.push({
+      theme: null,
+      message: `Background reel has ${notIds.length} ${
+        notIds.length === 1 ? "entry that isn't a video ID" : "entries that aren't video IDs"
+      }: ${notIds.slice(0, 5).join(", ")}${notIds.length > 5 ? "…" : ""}`,
+    });
+  if (openerVideoId && !/^\d+$/.test(openerVideoId))
+    issues.push({ theme: null, message: "Opener video ID must be a number." });
+
+  const count = videoIds.length;
   if (count > 0 && count < LIMITS.minBackground)
     issues.push({
       theme: null,

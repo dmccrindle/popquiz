@@ -91,6 +91,16 @@ export default function FeaturedThemeEditor({
             onChange={(e) => onChange({ id: e.target.value })}
           />
         </Field>
+        <div className="sm:col-span-2">
+          <Field label="Description (optional)">
+            <input
+              className="admin-input"
+              value={theme.description}
+              placeholder="The biggest songs of the year"
+              onChange={(e) => onChange({ description: e.target.value })}
+            />
+          </Field>
+        </div>
 
         <div>
           <Field label="Icon (SF Symbol name)">
